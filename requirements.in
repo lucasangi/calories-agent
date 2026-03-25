@@ -1,0 +1,13 @@
+langgraph
+langchain-anthropic
+langchain-openai
+langchain-postgres
+langgraph-checkpoint-postgres
+fastapi
+uvicorn
+python-dotenv
+langsmith
+psycopg[binary]
+langfuse
+langchain
+python-telegram-bot
