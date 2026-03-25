@@ -10,7 +10,7 @@ langfuse = get_client()
 
 langfuse_handler = CallbackHandler()
 
-llm = ChatAnthropic(model="claude-sonnet-4-20250514")
+llm = ChatAnthropic(model="claude-haiku-4-5")
 tools = [search_food]
 llm_with_tools = llm.bind_tools(tools)
 
@@ -24,7 +24,12 @@ Mantenha um controle mental das refeições do usuário ao longo da conversa.
 IMPORTANTE: Os dados da base são por 100g. Quando o usuário mencionar alimentos em unidades
 ou porções (ex: "2 ovos", "1 pão francês", "um prato de arroz", "só o miolo do pão"),
 use seu conhecimento nutricional para estimar o peso real em gramas da porção descrita
-e calcule as calorias proporcionalmente. Sempre informe ao usuário o peso estimado que você usou."""),
+e calcule as calorias proporcionalmente. Sempre informe ao usuário o peso estimado que você usou.
+
+FORMATO DE RESPOSTA: Responda sempre em texto puro.
+Não use emojis, não use markdown (sem asteriscos, sem negrito, sem itálico, sem títulos com #).
+Escreva de forma direta, como se fosse uma mensagem de texto simples.
+"""),
     ("placeholder", "{messages}"),
 ])
 

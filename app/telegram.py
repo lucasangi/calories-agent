@@ -2,6 +2,7 @@ import os
 from telegram import Update
 from telegram.ext import ApplicationBuilder, MessageHandler, CommandHandler, filters, ContextTypes
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+from psycopg_pool import AsyncConnectionPool
 from app.agent import graph_builder
 
 
@@ -28,19 +29,28 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 
 async def post_init(application):
-    checkpointer = AsyncPostgresSaver.from_conn_string(
-        os.environ["DATABASE_URL"]
+    pool = AsyncConnectionPool(
+        conninfo=os.environ["DATABASE_URL"],
+        open=False,
     )
+    await pool.open()
 
-    await checkpointer.setup()
+    checkpointer = AsyncPostgresSaver(pool)
 
+    application.bot_data["pool"] = pool
     application.bot_data["graph"] = graph_builder.compile(
         checkpointer=checkpointer
     )
 
 
+async def post_shutdown(application):
+    pool = application.bot_data.get("pool")
+    if pool:
+        await pool.close()
+
+
 def main():
-    app = ApplicationBuilder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(post_init).build()
+    app = ApplicationBuilder().token(os.environ["TELEGRAM_BOT_TOKEN"]).post_init(post_init).post_shutdown(post_shutdown).build()
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT &~ filters.COMMAND, handle_message))
